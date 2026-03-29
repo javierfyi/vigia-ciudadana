@@ -64,7 +64,7 @@ export default function HomePage() {
       <div className="flex h-full flex-col">
         {/* Stats bar */}
         <div className="border-b border-border bg-card">
-          <div className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4 animate-stagger">
             {stats.map((stat) => (
               <div
                 key={stat.label}
@@ -130,7 +130,7 @@ export default function HomePage() {
               {/* Progress bar */}
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-foreground/60 transition-all duration-500"
+                  className="h-full rounded-full bg-foreground/60 transition-[width] duration-300 [transition-timing-function:var(--ease-out)]"
                   style={{ width: `${selected.avance}%` }}
                 />
               </div>
@@ -148,7 +148,7 @@ export default function HomePage() {
 
               <button
                 onClick={() => setSelectedObra(null)}
-                className="absolute right-2 top-2 rounded-sm p-1 text-muted-foreground hover:text-foreground transition-colors"
+                className="absolute right-2 top-2 rounded-sm p-1 text-muted-foreground hover:text-foreground transition-colors duration-100"
               >
                 ✕
               </button>

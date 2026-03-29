@@ -65,7 +65,7 @@ export function ConstructionMap({
           >
             <div
               className={cn(
-                "h-3 w-3 rounded-full border-2 border-background shadow-md cursor-pointer transition-transform duration-150 hover:scale-150",
+                "h-3 w-3 rounded-full border-2 border-background shadow-md cursor-pointer transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:scale-[1.3]",
                 ESTADO_COLOR[obra.estado] ?? "bg-neutral-500"
               )}
               title={obra.titulo}

@@ -36,6 +36,12 @@
   --sidebar-accent-foreground: 0 0% 9%;
   --sidebar-border: 0 0% 89.8%;
   --sidebar-ring: 0 0% 3.9%;
+
+  /* Emil Kowalski custom easing curves */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -124,6 +130,24 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  /* Button press feedback — scale down on :active (Emil Kowalski) */
+  button,
+  [role="button"],
+  a[href] {
+    transition: transform 160ms var(--ease-out);
+  }
+  button:active:not(:disabled),
+  [role="button"]:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Focus states — accessible ring on all focusable elements */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
 }
 
 @layer utilities {
@@ -151,8 +175,8 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Subtle entry animation */
-@keyframes fade-in {
+/* Page entry animation — 200ms ease-out, opacity + translateY */
+@keyframes page-enter {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -163,11 +187,27 @@
   }
 }
 
-.animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+.animate-page-enter {
+  animation: page-enter 200ms var(--ease-out);
 }
 
-/* Skeleton animation */
+/* Fade-in for overlays and detail cards */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms var(--ease-out);
+}
+
+/* Skeleton loader — subtle pulse */
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
@@ -175,4 +215,57 @@
 
 .animate-skeleton {
   animation: skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Stagger animation for list items */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-stagger > *:nth-child(1) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 0ms; }
+.animate-stagger > *:nth-child(2) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 50ms; }
+.animate-stagger > *:nth-child(3) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 100ms; }
+.animate-stagger > *:nth-child(4) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 150ms; }
+.animate-stagger > *:nth-child(5) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 200ms; }
+.animate-stagger > *:nth-child(6) { animation: stagger-in 200ms var(--ease-out) both; animation-delay: 250ms; }
+
+/* Tooltip instant on subsequent hovers (Emil Kowalski) */
+[data-instant] {
+  transition-duration: 0ms !important;
+}
+
+/* Hover states only on pointer devices (no false positives on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: transform 150ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Reduced motion — respect user preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-fade-in,
+  .animate-page-enter,
+  .animate-stagger > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

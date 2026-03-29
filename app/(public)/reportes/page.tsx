@@ -33,7 +33,7 @@ function timeAgo(dateStr: string) {
 export default function ReportesPage() {
   return (
     <AppShell>
-      <div className="flex h-full flex-col">
+      <div className="flex h-full flex-col animate-page-enter">
         <div className="border-b border-border px-6 py-4">
           <h1 className="text-lg font-semibold">Reportes ciudadanos</h1>
           <p className="text-sm text-muted-foreground">

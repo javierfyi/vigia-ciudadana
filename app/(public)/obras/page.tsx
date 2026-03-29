@@ -42,7 +42,7 @@ export default function ObrasPage() {
 
   return (
     <AppShell>
-      <div className="flex h-full flex-col">
+      <div className="flex h-full flex-col animate-page-enter">
         {/* Header */}
         <div className="border-b border-border px-6 py-4">
           <div className="flex items-center justify-between">

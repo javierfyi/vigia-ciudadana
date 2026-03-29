@@ -56,7 +56,7 @@ export function MapSidebar({
   return (
     <div
       className={cn(
-        "relative z-10 hidden border-r border-border bg-card transition-all duration-200 md:flex md:flex-col",
+        "relative z-10 hidden border-r border-border bg-card transition-[width] duration-200 [transition-timing-function:var(--ease-in-out)] md:flex md:flex-col",
         open ? "w-80" : "w-0"
       )}
     >
@@ -118,7 +118,7 @@ export function MapSidebar({
                   <div className="flex items-center gap-2">
                     <div className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
                       <div
-                        className="h-full rounded-full bg-foreground/40 transition-all"
+                        className="h-full rounded-full bg-foreground/40 transition-[width] duration-200 [transition-timing-function:var(--ease-out)]"
                         style={{ width: `${obra.avance}%` }}
                       />
                     </div>
@@ -136,7 +136,7 @@ export function MapSidebar({
       {/* Toggle button */}
       <button
         onClick={onToggle}
-        className="absolute -right-3 top-1/2 z-20 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-colors hover:bg-accent"
+        className="absolute -right-3 top-1/2 z-20 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-colors duration-100 hover:bg-accent cursor-pointer"
       >
         {open ? (
           <ChevronLeft className="h-3 w-3" />

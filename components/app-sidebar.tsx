@@ -44,7 +44,7 @@ export function AppSidebar({ collapsed, onToggle }: AppSidebarProps) {
   return (
     <aside
       className={cn(
-        "flex h-full flex-col border-r border-border bg-sidebar transition-all duration-200",
+        "flex h-full flex-col border-r border-border bg-sidebar transition-[width] duration-200 [transition-timing-function:var(--ease-in-out)]",
         collapsed ? "w-[52px]" : "w-[220px]"
       )}
     >
