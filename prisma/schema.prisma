@@ -1,0 +1,134 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+model ObraPublica {
+  id              String             @id @default(cuid())
+  titulo          String
+  descripcion     String?
+  tipo            TipoObra
+  estado          EstadoObra         @default(EN_PROCESO)
+  presupuesto     Decimal?           @db.Decimal(15, 2)
+  fechaInicio     DateTime?          @map("fecha_inicio")
+  fechaFinEstimada DateTime?         @map("fecha_fin_estimada")
+  fechaFinReal    DateTime?          @map("fecha_fin_real")
+  latitud         Float
+  longitud        Float
+  direccion       String?
+  municipio       String
+  entidadFederativa String           @map("entidad_federativa")
+  fuenteDatos     String?            @map("fuente_datos")
+  urlFuente       String?            @map("url_fuente")
+  contrato        Contrato?
+  reportes        ReporteCiudadano[]
+  createdAt       DateTime           @default(now()) @map("created_at")
+  updatedAt       DateTime           @updatedAt @map("updated_at")
+
+  @@index([municipio, entidadFederativa])
+  @@index([estado])
+  @@index([latitud, longitud])
+  @@map("obras_publicas")
+}
+
+model Contrato {
+  id                String      @id @default(cuid())
+  numeroContrato    String      @unique @map("numero_contrato")
+  montoContratado   Decimal     @db.Decimal(15, 2) @map("monto_contratado")
+  montoEjercido     Decimal?    @db.Decimal(15, 2) @map("monto_ejercido")
+  fechaContrato     DateTime    @map("fecha_contrato")
+  procedimiento     String?
+  obra              ObraPublica @relation(fields: [obraId], references: [id])
+  obraId            String      @unique @map("obra_id")
+  proveedor         Proveedor   @relation(fields: [proveedorId], references: [id])
+  proveedorId       String      @map("proveedor_id")
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+
+  @@map("contratos")
+}
+
+model Proveedor {
+  id          String     @id @default(cuid())
+  nombre      String
+  rfc         String?    @unique
+  contratos   Contrato[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("proveedores")
+}
+
+model ReporteCiudadano {
+  id            String          @id @default(cuid())
+  descripcion   String
+  fotoUrl       String?         @map("foto_url")
+  latitud       Float
+  longitud      Float
+  anonimo       Boolean         @default(true)
+  obra          ObraPublica?    @relation(fields: [obraId], references: [id])
+  obraId        String?         @map("obra_id")
+  usuario       Usuario?        @relation(fields: [usuarioId], references: [id])
+  usuarioId     String?         @map("usuario_id")
+  analisis      AnalisisImagen?
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  @@index([obraId])
+  @@index([latitud, longitud])
+  @@map("reportes_ciudadanos")
+}
+
+model AnalisisImagen {
+  id              String           @id @default(cuid())
+  reporte         ReporteCiudadano @relation(fields: [reporteId], references: [id])
+  reporteId       String           @unique @map("reporte_id")
+  etiquetas       String[]
+  confianza       Float
+  descripcionAI   String?          @map("descripcion_ai")
+  anomaliasDetectadas Boolean      @default(false) @map("anomalias_detectadas")
+  detalleAnomalias String?         @map("detalle_anomalias")
+  modeloUsado     String           @map("modelo_usado")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  @@map("analisis_imagenes")
+}
+
+model Usuario {
+  id        String             @id @default(cuid())
+  email     String?            @unique
+  nombre    String?
+  reportes  ReporteCiudadano[]
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+
+  @@map("usuarios")
+}
+
+enum TipoObra {
+  CARRETERA
+  PUENTE
+  EDIFICIO_PUBLICO
+  HOSPITAL
+  ESCUELA
+  AGUA_POTABLE
+  DRENAJE
+  ELECTRIFICACION
+  VIVIENDA
+  ESPACIO_PUBLICO
+  OTRO
+}
+
+enum EstadoObra {
+  PLANEACION
+  EN_PROCESO
+  SUSPENDIDA
+  TERMINADA
+  ABANDONADA
+}
