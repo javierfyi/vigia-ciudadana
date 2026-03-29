@@ -4,12 +4,22 @@ import { useState, useCallback } from "react"
 import Map, { Marker, NavigationControl, GeolocateControl } from "react-map-gl"
 import "mapbox-gl/dist/mapbox-gl.css"
 import { MEXICO_CENTER, type MapViewState, type ObraMarker } from "@/types"
+import { cn } from "@/lib/utils"
 
 interface ConstructionMapProps {
   obras?: ObraMarker[]
   onMarkerClick?: (obraId: string) => void
   onMapClick?: (lat: number, lng: number) => void
   interactive?: boolean
+  className?: string
+}
+
+const ESTADO_COLOR: Record<string, string> = {
+  EN_PROCESO: "bg-amber-500",
+  TERMINADA: "bg-emerald-500",
+  SUSPENDIDA: "bg-red-500",
+  ABANDONADA: "bg-red-700",
+  PLANEACION: "bg-blue-500",
 }
 
 export function ConstructionMap({
@@ -17,6 +27,7 @@ export function ConstructionMap({
   onMarkerClick,
   onMapClick,
   interactive = true,
+  className,
 }: ConstructionMapProps) {
   const [viewState, setViewState] = useState<MapViewState>(MEXICO_CENTER)
 
@@ -30,33 +41,38 @@ export function ConstructionMap({
   )
 
   return (
-    <Map
-      {...viewState}
-      onMove={(evt) => setViewState(evt.viewState)}
-      onClick={handleClick}
-      style={{ width: "100%", height: "100%" }}
-      mapStyle="mapbox://styles/mapbox/streets-v12"
-      mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
-      interactive={interactive}
-    >
-      <NavigationControl position="bottom-right" />
-      <GeolocateControl position="bottom-right" />
-      {obras.map((obra) => (
-        <Marker
-          key={obra.id}
-          latitude={obra.latitud}
-          longitude={obra.longitud}
-          onClick={(e) => {
-            e.originalEvent.stopPropagation()
-            onMarkerClick?.(obra.id)
-          }}
-        >
-          <div
-            className="h-4 w-4 rounded-full border-2 border-white bg-blue-600 shadow-md cursor-pointer hover:scale-125 transition-transform"
-            title={obra.titulo}
-          />
-        </Marker>
-      ))}
-    </Map>
+    <div className={cn("h-full w-full", className)}>
+      <Map
+        {...viewState}
+        onMove={(evt) => setViewState(evt.viewState)}
+        onClick={handleClick}
+        style={{ width: "100%", height: "100%" }}
+        mapStyle="mapbox://styles/mapbox/dark-v11"
+        mapboxAccessToken={process.env.NEXT_PUBLIC_MAPBOX_TOKEN}
+        interactive={interactive}
+      >
+        <NavigationControl position="bottom-right" showCompass={false} />
+        <GeolocateControl position="bottom-right" />
+        {obras.map((obra) => (
+          <Marker
+            key={obra.id}
+            latitude={obra.latitud}
+            longitude={obra.longitud}
+            onClick={(e) => {
+              e.originalEvent.stopPropagation()
+              onMarkerClick?.(obra.id)
+            }}
+          >
+            <div
+              className={cn(
+                "h-3 w-3 rounded-full border-2 border-background shadow-md cursor-pointer transition-transform duration-150 hover:scale-150",
+                ESTADO_COLOR[obra.estado] ?? "bg-neutral-500"
+              )}
+              title={obra.titulo}
+            />
+          </Marker>
+        ))}
+      </Map>
+    </div>
   )
 }
